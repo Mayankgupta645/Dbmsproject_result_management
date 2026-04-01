@@ -1,0 +1,1142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>Result Management System</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --bg: #0b0c10;
+    --surface: #13151b;
+    --surface2: #1c1f2b;
+    --border: #252836;
+    --accent: #5865f2;
+    --accent2: #43e97b;
+    --accent3: #f7971e;
+    --danger: #f05454;
+    --text: #e8eaf6;
+    --muted: #7b7f9e;
+    --card-shadow: 0 4px 32px rgba(0,0,0,0.5);
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Syne', sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+    display: flex;
+  }
+
+  /* SIDEBAR */
+  .sidebar {
+    width: 240px;
+    min-height: 100vh;
+    background: var(--surface);
+    border-right: 1px solid var(--border);
+    display: flex;
+    flex-direction: column;
+    position: fixed;
+    top: 0; left: 0; bottom: 0;
+    z-index: 100;
+  }
+  .sidebar-logo {
+    padding: 28px 24px 20px;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-logo h1 {
+    font-size: 1.05rem;
+    font-weight: 800;
+    letter-spacing: 0.04em;
+    color: var(--accent);
+    text-transform: uppercase;
+  }
+  .sidebar-logo p {
+    font-size: 0.68rem;
+    color: var(--muted);
+    margin-top: 2px;
+    font-family: 'DM Mono', monospace;
+  }
+  .nav-section {
+    padding: 18px 12px 6px;
+    font-size: 0.62rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+  }
+  .nav-item {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 11px 16px;
+    margin: 2px 8px;
+    border-radius: 10px;
+    cursor: pointer;
+    font-size: 0.88rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.18s;
+    border: 1px solid transparent;
+  }
+  .nav-item .icon { font-size: 1.1rem; width: 22px; text-align: center; }
+  .nav-item:hover { background: var(--surface2); color: var(--text); }
+  .nav-item.active {
+    background: rgba(88,101,242,0.15);
+    color: var(--accent);
+    border-color: rgba(88,101,242,0.3);
+  }
+  .sidebar-footer {
+    margin-top: auto;
+    padding: 16px;
+    border-top: 1px solid var(--border);
+    font-size: 0.72rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    text-align: center;
+  }
+
+  /* MAIN */
+  .main {
+    margin-left: 240px;
+    flex: 1;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+  }
+  .topbar {
+    height: 62px;
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    padding: 0 32px;
+    gap: 16px;
+    position: sticky;
+    top: 0;
+    z-index: 90;
+  }
+  .topbar-title {
+    font-size: 1.05rem;
+    font-weight: 700;
+    flex: 1;
+  }
+  .topbar-badge {
+    background: var(--accent);
+    color: #fff;
+    font-size: 0.68rem;
+    font-family: 'DM Mono', monospace;
+    padding: 3px 10px;
+    border-radius: 20px;
+    letter-spacing: 0.06em;
+  }
+  .content {
+    padding: 32px;
+    flex: 1;
+  }
+
+  /* TOAST */
+  #toast {
+    position: fixed;
+    bottom: 28px;
+    right: 28px;
+    z-index: 9999;
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .toast-msg {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    color: var(--text);
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-size: 0.85rem;
+    font-family: 'DM Mono', monospace;
+    animation: toastIn 0.3s ease;
+    box-shadow: var(--card-shadow);
+  }
+  .toast-msg.success { border-color: var(--accent2); color: var(--accent2); }
+  .toast-msg.error { border-color: var(--danger); color: var(--danger); }
+  @keyframes toastIn { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+
+  /* PAGES */
+  .page { display: none; }
+  .page.active { display: block; animation: fadeIn 0.25s ease; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* STATS GRID */
+  .stats-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+    gap: 16px;
+    margin-bottom: 32px;
+  }
+  .stat-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 22px 24px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    transition: border-color 0.18s, transform 0.18s;
+  }
+  .stat-card:hover { border-color: var(--accent); transform: translateY(-2px); }
+  .stat-icon { font-size: 1.5rem; }
+  .stat-value { font-size: 2rem; font-weight: 800; }
+  .stat-label { font-size: 0.78rem; color: var(--muted); font-family: 'DM Mono', monospace; }
+
+  /* SECTION HEADER */
+  .section-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 20px;
+  }
+  .section-header h2 { font-size: 1.15rem; font-weight: 700; }
+
+  /* FORM CARD */
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 24px;
+    margin-bottom: 24px;
+  }
+  .form-card h3 {
+    font-size: 0.9rem;
+    font-weight: 700;
+    margin-bottom: 18px;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    font-family: 'DM Mono', monospace;
+  }
+  .form-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+    gap: 14px;
+    margin-bottom: 16px;
+  }
+  .form-group { display: flex; flex-direction: column; gap: 6px; }
+  .form-group label {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    letter-spacing: 0.06em;
+  }
+  .form-group input, .form-group select {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 14px;
+    color: var(--text);
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    outline: none;
+    transition: border-color 0.18s;
+  }
+  .form-group input:focus, .form-group select:focus { border-color: var(--accent); }
+  .form-group select option { background: var(--surface); }
+
+  /* BUTTONS */
+  .btn {
+    padding: 10px 20px;
+    border-radius: 8px;
+    border: none;
+    cursor: pointer;
+    font-family: 'Syne', sans-serif;
+    font-size: 0.88rem;
+    font-weight: 700;
+    transition: all 0.18s;
+    letter-spacing: 0.02em;
+  }
+  .btn-primary {
+    background: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #6c79f5; transform: translateY(-1px); }
+  .btn-success {
+    background: rgba(67,233,123,0.15);
+    color: var(--accent2);
+    border: 1px solid rgba(67,233,123,0.3);
+  }
+  .btn-success:hover { background: rgba(67,233,123,0.25); }
+  .btn-danger {
+    background: rgba(240,84,84,0.12);
+    color: var(--danger);
+    border: 1px solid rgba(240,84,84,0.25);
+    padding: 6px 14px;
+    font-size: 0.8rem;
+  }
+  .btn-danger:hover { background: rgba(240,84,84,0.22); }
+  .btn-sm { padding: 6px 14px; font-size: 0.8rem; }
+
+  /* TABLE */
+  .table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    overflow: hidden;
+  }
+  table { width: 100%; border-collapse: collapse; }
+  thead tr { background: var(--surface2); }
+  th {
+    padding: 14px 18px;
+    text-align: left;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    border-bottom: 1px solid var(--border);
+    white-space: nowrap;
+  }
+  td {
+    padding: 13px 18px;
+    font-size: 0.88rem;
+    border-bottom: 1px solid var(--border);
+    vertical-align: middle;
+  }
+  tr:last-child td { border-bottom: none; }
+  tbody tr:hover { background: var(--surface2); }
+
+  /* BADGE */
+  .badge {
+    display: inline-block;
+    padding: 3px 10px;
+    border-radius: 20px;
+    font-size: 0.72rem;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+  .badge-blue { background: rgba(88,101,242,0.18); color: var(--accent); }
+  .badge-green { background: rgba(67,233,123,0.15); color: var(--accent2); }
+  .badge-orange { background: rgba(247,151,30,0.15); color: var(--accent3); }
+  .badge-red { background: rgba(240,84,84,0.15); color: var(--danger); }
+
+  /* MONO TEXT */
+  .mono { font-family: 'DM Mono', monospace; font-size: 0.82rem; color: var(--muted); }
+
+  /* LOADER */
+  .loader {
+    display: inline-block;
+    width: 18px; height: 18px;
+    border: 2px solid var(--border);
+    border-top-color: var(--accent);
+    border-radius: 50%;
+    animation: spin 0.7s linear infinite;
+    vertical-align: middle;
+    margin-right: 8px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .empty-state {
+    text-align: center;
+    padding: 48px;
+    color: var(--muted);
+    font-family: 'DM Mono', monospace;
+    font-size: 0.85rem;
+  }
+  .empty-state .big { font-size: 2.5rem; margin-bottom: 12px; }
+
+  /* Tabs */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 24px;
+    background: var(--surface);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    width: fit-content;
+  }
+  .tab {
+    padding: 8px 20px;
+    border-radius: 8px;
+    cursor: pointer;
+    font-size: 0.85rem;
+    font-weight: 600;
+    color: var(--muted);
+    transition: all 0.18s;
+    border: 1px solid transparent;
+  }
+  .tab.active { background: var(--accent); color: #fff; }
+  .tab:hover:not(.active) { color: var(--text); background: var(--surface2); }
+
+  .tab-content { display: none; }
+  .tab-content.active { display: block; animation: fadeIn 0.2s ease; }
+
+  @media (max-width: 768px) {
+    .sidebar { width: 64px; }
+    .sidebar-logo h1, .sidebar-logo p, .nav-section, .nav-item span { display: none; }
+    .nav-item { justify-content: center; padding: 12px; margin: 2px 4px; }
+    .main { margin-left: 64px; }
+    .content { padding: 20px; }
+    .form-grid { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>RMS</h1>
+    <p>Result Mgmt System</p>
+  </div>
+  <div class="nav-section">Core</div>
+  <div class="nav-item active" onclick="navigate('dashboard', this)">
+    <span class="icon">🏠</span><span>Dashboard</span>
+  </div>
+  <div class="nav-item" onclick="navigate('students', this)">
+    <span class="icon">🎓</span><span>Students</span>
+  </div>
+  <div class="nav-item" onclick="navigate('faculty', this)">
+    <span class="icon">👨‍🏫</span><span>Faculty</span>
+  </div>
+  <div class="nav-section">Academics</div>
+  <div class="nav-item" onclick="navigate('subjects', this)">
+    <span class="icon">📚</span><span>Subjects</span>
+  </div>
+  <div class="nav-item" onclick="navigate('exams', this)">
+    <span class="icon">📝</span><span>Exams</span>
+  </div>
+  <div class="nav-item" onclick="navigate('questions', this)">
+    <span class="icon">❓</span><span>Questions</span>
+  </div>
+  <div class="nav-item" onclick="navigate('results', this)">
+    <span class="icon">📊</span><span>Results</span>
+  </div>
+  <div class="sidebar-footer">localhost:3000</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <span class="topbar-badge">v1.0</span>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid" id="dashboard-stats">
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-value" id="stat-students">—</div>
+          <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👨‍🏫</div>
+          <div class="stat-value" id="stat-faculty">—</div>
+          <div class="stat-label">Faculty</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="stat-subjects">—</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="stat-exams">—</div>
+          <div class="stat-label">Exams</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📊</div>
+          <div class="stat-value" id="stat-results">—</div>
+          <div class="stat-label">Results</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <h2>Recent Students</h2>
+        <button class="btn btn-primary btn-sm" onclick="navigate('students', document.querySelector('[onclick*=students]'))">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Dept</th><th>Sem</th></tr></thead>
+          <tbody id="dashboard-students-table"><tr><td colspan="4" class="empty-state">Loading...</td></tr></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STUDENTS -->
+    <div id="page-students" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('students','list',this)">📋 All Students</div>
+        <div class="tab" onclick="switchTab('students','add',this)">➕ Add Student</div>
+      </div>
+      <div id="students-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Students</h2>
+          <button class="btn btn-success btn-sm" onclick="loadStudents()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Dept</th><th>Sem</th><th>DOB</th><th>Actions</th></tr></thead>
+            <tbody id="students-table"><tr><td colspan="7"><div class="empty-state"><div class="big">🎓</div>No students loaded</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="students-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Student</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input id="s-name" placeholder="John Doe" /></div>
+            <div class="form-group"><label>Email *</label><input id="s-email" type="email" placeholder="john@example.com" /></div>
+            <div class="form-group"><label>Phone</label><input id="s-phone" placeholder="+91 9876543210" /></div>
+            <div class="form-group"><label>Date of Birth</label><input id="s-dob" type="date" /></div>
+            <div class="form-group"><label>Department</label><input id="s-dept" placeholder="Computer Science" /></div>
+            <div class="form-group"><label>Semester</label><input id="s-sem" type="number" min="1" max="8" placeholder="3" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FACULTY -->
+    <div id="page-faculty" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('faculty','list',this)">📋 All Faculty</div>
+        <div class="tab" onclick="switchTab('faculty','add',this)">➕ Add Faculty</div>
+      </div>
+      <div id="faculty-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Faculty</h2>
+          <button class="btn btn-success btn-sm" onclick="loadFaculty()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Phone</th></tr></thead>
+            <tbody id="faculty-table"><tr><td colspan="4"><div class="empty-state"><div class="big">👨‍🏫</div>No faculty loaded</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="faculty-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Faculty</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input id="f-name" placeholder="Dr. Jane Smith" /></div>
+            <div class="form-group"><label>Email *</label><input id="f-email" type="email" placeholder="jane@college.edu" /></div>
+            <div class="form-group"><label>Department</label><input id="f-dept" placeholder="Computer Science" /></div>
+            <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="+91 9876543210" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="addFaculty()">Add Faculty</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS -->
+    <div id="page-subjects" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('subjects','list',this)">📋 All Subjects</div>
+        <div class="tab" onclick="switchTab('subjects','add',this)">➕ Add Subject</div>
+      </div>
+      <div id="subjects-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Subjects</h2>
+          <button class="btn btn-success btn-sm" onclick="loadSubjects()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject Name</th><th>Credits</th><th>Faculty</th><th>Faculty Email</th></tr></thead>
+            <tbody id="subjects-table"><tr><td colspan="4"><div class="empty-state"><div class="big">📚</div>No subjects loaded</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="subjects-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Subject</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Subject Name *</label><input id="sub-name" placeholder="Data Structures" /></div>
+            <div class="form-group"><label>Credits</label><input id="sub-credits" type="number" placeholder="4" /></div>
+            <div class="form-group">
+              <label>Faculty</label>
+              <select id="sub-faculty"><option value="">-- Select Faculty --</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addSubject()">Add Subject</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAMS -->
+    <div id="page-exams" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('exams','list',this)">📋 All Exams</div>
+        <div class="tab" onclick="switchTab('exams','add',this)">➕ Create Exam</div>
+      </div>
+      <div id="exams-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Exams</h2>
+          <button class="btn btn-success btn-sm" onclick="loadExams()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Date</th><th>Total Marks</th><th>Duration (min)</th></tr></thead>
+            <tbody id="exams-table"><tr><td colspan="4"><div class="empty-state"><div class="big">📝</div>No exams loaded</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="exams-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Create New Exam</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Subject *</label>
+              <select id="exam-subject"><option value="">-- Select Subject --</option></select>
+            </div>
+            <div class="form-group"><label>Exam Date</label><input id="exam-date" type="date" /></div>
+            <div class="form-group"><label>Total Marks</label><input id="exam-marks" type="number" placeholder="100" /></div>
+            <div class="form-group"><label>Duration (minutes)</label><input id="exam-duration" type="number" placeholder="180" /></div>
+          </div>
+          <button class="btn btn-primary" onclick="addExam()">Create Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS -->
+    <div id="page-questions" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('questions','list',this)">📋 View Questions</div>
+        <div class="tab" onclick="switchTab('questions','add',this)">➕ Add Question</div>
+      </div>
+      <div id="questions-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>Questions by Exam</h2>
+        </div>
+        <div class="form-card">
+          <h3>Select Exam</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Exam</label>
+              <select id="q-exam-filter" onchange="loadQuestions()"><option value="">-- Select Exam --</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Question</th><th>Max Marks</th><th>Action</th></tr></thead>
+            <tbody id="questions-table"><tr><td colspan="4"><div class="empty-state"><div class="big">❓</div>Select an exam to view questions</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="questions-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Question</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Exam *</label>
+              <select id="q-exam-select"><option value="">-- Select Exam --</option></select>
+            </div>
+            <div class="form-group"><label>Max Marks</label><input id="q-marks" type="number" placeholder="10" /></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Question Text *</label>
+            <input id="q-text" placeholder="Enter the question..." style="width:100%" />
+          </div>
+          <button class="btn btn-primary" onclick="addQuestion()">Add Question</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS -->
+    <div id="page-results" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('results','view',this)">📋 View Results</div>
+        <div class="tab" onclick="switchTab('results','add',this)">➕ Add Result</div>
+      </div>
+      <div id="results-tab-view" class="tab-content active">
+        <div class="form-card">
+          <h3>Lookup Results</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>By Student</label>
+              <select id="r-student-filter"><option value="">-- Select Student --</option></select>
+            </div>
+            <div class="form-group">
+              <label>By Exam</label>
+              <select id="r-exam-filter"><option value="">-- Select Exam --</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="btn btn-primary btn-sm" onclick="loadResultsByStudent()">Search by Student</button>
+            <button class="btn btn-success btn-sm" onclick="loadResultsByExam()">Search by Exam</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student/Exam</th><th>Marks Obtained</th><th>Grade</th><th>Status</th></tr></thead>
+            <tbody id="results-table"><tr><td colspan="4"><div class="empty-state"><div class="big">📊</div>Select a student or exam to view results</div></td></tr></tbody>
+          </table>
+        </div>
+      </div>
+      <div id="results-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Record New Result</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student *</label>
+              <select id="r-student"><option value="">-- Select Student --</option></select>
+            </div>
+            <div class="form-group">
+              <label>Exam *</label>
+              <select id="r-exam"><option value="">-- Select Exam --</option></select>
+            </div>
+            <div class="form-group"><label>Marks Obtained</label><input id="r-marks" type="number" placeholder="85" /></div>
+            <div class="form-group">
+              <label>Grade</label>
+              <select id="r-grade">
+                <option value="">-- Select Grade --</option>
+                <option>O</option><option>A+</option><option>A</option>
+                <option>B+</option><option>B</option><option>C</option><option>F</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="r-status">
+                <option value="">-- Select --</option>
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addResult()">Record Result</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- TOAST CONTAINER -->
+<div id="toast"></div>
+
+<script>
+const BASE = 'http://localhost:3000';
+
+// ─── NAVIGATION ───────────────────────────────────────
+function navigate(page, el) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.querySelectorAll('.nav-item').forEach(n => n.classList.remove('active'));
+  document.getElementById('page-' + page).classList.add('active');
+  if (el) el.classList.add('active');
+  const titles = {
+    dashboard: 'Dashboard',
+    students: 'Students',
+    faculty: 'Faculty',
+    subjects: 'Subjects',
+    exams: 'Exams',
+    questions: 'Questions',
+    results: 'Results'
+  };
+  document.getElementById('topbar-title').textContent = titles[page] || page;
+  // Auto-load
+  const loaders = {
+    dashboard: loadDashboard,
+    students: loadStudents,
+    faculty: loadFaculty,
+    subjects: loadSubjects,
+    exams: loadExams,
+    questions: () => { populateExamDropdowns(); },
+    results: () => { populateStudentDropdowns(); populateExamDropdowns(); }
+  };
+  if (loaders[page]) loaders[page]();
+}
+
+function switchTab(section, tab, el) {
+  document.querySelectorAll(`#page-${section} .tab-content`).forEach(t => t.classList.remove('active'));
+  document.querySelectorAll(`#page-${section} .tab`).forEach(t => t.classList.remove('active'));
+  document.getElementById(`${section}-tab-${tab}`).classList.add('active');
+  if (el) el.classList.add('active');
+  // Populate dropdowns on tab switch
+  if (section === 'subjects' && tab === 'add') populateFacultyDropdown();
+  if (section === 'exams' && tab === 'add') populateSubjectDropdown();
+  if (section === 'questions') populateExamDropdowns();
+  if (section === 'results') { populateStudentDropdowns(); populateExamDropdowns(); }
+}
+
+// ─── TOAST ────────────────────────────────────────────
+function toast(msg, type = 'info') {
+  const el = document.createElement('div');
+  el.className = `toast-msg ${type}`;
+  el.textContent = msg;
+  document.getElementById('toast').appendChild(el);
+  setTimeout(() => el.remove(), 3500);
+}
+
+// ─── API HELPER ───────────────────────────────────────
+async function api(method, path, body) {
+  try {
+    const opts = { method, headers: { 'Content-Type': 'application/json' } };
+    if (body) opts.body = JSON.stringify(body);
+    const res = await fetch(BASE + path, opts);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return await res.json();
+  } catch (e) {
+    toast('API Error: ' + e.message, 'error');
+    throw e;
+  }
+}
+
+// ─── DASHBOARD ────────────────────────────────────────
+async function loadDashboard() {
+  try {
+    const [students, faculty, subjects, exams] = await Promise.all([
+      api('GET', '/student'),
+      api('GET', '/faculty'),
+      api('GET', '/subject'),
+      api('GET', '/exam')
+    ]);
+    document.getElementById('stat-students').textContent = students.length;
+    document.getElementById('stat-faculty').textContent = faculty.length;
+    document.getElementById('stat-subjects').textContent = subjects.length;
+    document.getElementById('stat-exams').textContent = exams.length;
+    document.getElementById('stat-results').textContent = '—';
+
+    const tbody = document.getElementById('dashboard-students-table');
+    if (!students.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">🎓</div>No students yet</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = students.slice(0, 5).map(s => `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td class="mono">${s.email}</td>
+        <td>${s.department || '—'}</td>
+        <td><span class="badge badge-blue">Sem ${s.semester || '?'}</span></td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+// ─── STUDENTS ─────────────────────────────────────────
+async function loadStudents() {
+  const tbody = document.getElementById('students-table');
+  tbody.innerHTML = `<tr><td colspan="7" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/student');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="7"><div class="empty-state"><div class="big">🎓</div>No students found</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(s => `
+      <tr>
+        <td><strong>${s.name}</strong></td>
+        <td class="mono">${s.email}</td>
+        <td>${s.phone || '—'}</td>
+        <td>${s.department || '—'}</td>
+        <td><span class="badge badge-blue">Sem ${s.semester || '?'}</span></td>
+        <td class="mono">${s.dob ? new Date(s.dob).toLocaleDateString() : '—'}</td>
+        <td>
+          <button class="btn btn-danger" onclick="deleteStudent('${s._id}')">🗑 Delete</button>
+        </td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function addStudent() {
+  const name = document.getElementById('s-name').value.trim();
+  const email = document.getElementById('s-email').value.trim();
+  if (!name || !email) { toast('Name and Email are required', 'error'); return; }
+  const body = {
+    name, email,
+    phone: document.getElementById('s-phone').value,
+    dob: document.getElementById('s-dob').value,
+    department: document.getElementById('s-dept').value,
+    semester: +document.getElementById('s-sem').value || undefined
+  };
+  try {
+    await api('POST', '/student/add', body);
+    toast('Student added successfully!', 'success');
+    ['s-name','s-email','s-phone','s-dob','s-dept','s-sem'].forEach(id => document.getElementById(id).value = '');
+    switchTab('students','list', document.querySelector('#page-students .tab'));
+    loadStudents();
+  } catch(e) {}
+}
+
+async function deleteStudent(id) {
+  if (!confirm('Delete this student?')) return;
+  try {
+    await api('DELETE', '/student/' + id);
+    toast('Student deleted', 'success');
+    loadStudents();
+  } catch(e) {}
+}
+
+// ─── FACULTY ──────────────────────────────────────────
+async function loadFaculty() {
+  const tbody = document.getElementById('faculty-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/faculty');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">👨‍🏫</div>No faculty found</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(f => `
+      <tr>
+        <td><strong>${f.name}</strong></td>
+        <td class="mono">${f.email}</td>
+        <td>${f.department || '—'}</td>
+        <td>${f.phone || '—'}</td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function addFaculty() {
+  const name = document.getElementById('f-name').value.trim();
+  const email = document.getElementById('f-email').value.trim();
+  if (!name || !email) { toast('Name and Email are required', 'error'); return; }
+  const body = { name, email, department: document.getElementById('f-dept').value, phone: document.getElementById('f-phone').value };
+  try {
+    await api('POST', '/faculty/add', body);
+    toast('Faculty added!', 'success');
+    ['f-name','f-email','f-dept','f-phone'].forEach(id => document.getElementById(id).value = '');
+    switchTab('faculty','list', document.querySelector('#page-faculty .tab'));
+    loadFaculty();
+  } catch(e) {}
+}
+
+// ─── SUBJECTS ─────────────────────────────────────────
+async function loadSubjects() {
+  const tbody = document.getElementById('subjects-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/subject');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">📚</div>No subjects found</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(s => `
+      <tr>
+        <td><strong>${s.subjectName}</strong></td>
+        <td><span class="badge badge-orange">${s.credits || '?'} credits</span></td>
+        <td>${s.facultyId ? s.facultyId.name : '—'}</td>
+        <td class="mono">${s.facultyId ? s.facultyId.email : '—'}</td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function populateFacultyDropdown() {
+  try {
+    const data = await api('GET', '/faculty');
+    const sel = document.getElementById('sub-faculty');
+    sel.innerHTML = '<option value="">-- Select Faculty --</option>' + data.map(f => `<option value="${f._id}">${f.name}</option>`).join('');
+  } catch(e) {}
+}
+
+async function addSubject() {
+  const subjectName = document.getElementById('sub-name').value.trim();
+  if (!subjectName) { toast('Subject name is required', 'error'); return; }
+  const body = {
+    subjectName,
+    credits: +document.getElementById('sub-credits').value || undefined,
+    facultyId: document.getElementById('sub-faculty').value || undefined
+  };
+  try {
+    await api('POST', '/subject/add', body);
+    toast('Subject added!', 'success');
+    ['sub-name','sub-credits'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('sub-faculty').value = '';
+    switchTab('subjects','list', document.querySelector('#page-subjects .tab'));
+    loadSubjects();
+  } catch(e) {}
+}
+
+// ─── EXAMS ────────────────────────────────────────────
+async function loadExams() {
+  const tbody = document.getElementById('exams-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/exam');
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">📝</div>No exams found</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map(e => `
+      <tr>
+        <td><strong>${e.subjectId ? e.subjectId.subjectName : '—'}</strong></td>
+        <td class="mono">${e.examDate ? new Date(e.examDate).toLocaleDateString() : '—'}</td>
+        <td><span class="badge badge-green">${e.totalMarks || '?'}</span></td>
+        <td>${e.duration || '?'} min</td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function populateSubjectDropdown() {
+  try {
+    const data = await api('GET', '/subject');
+    const sel = document.getElementById('exam-subject');
+    sel.innerHTML = '<option value="">-- Select Subject --</option>' + data.map(s => `<option value="${s._id}">${s.subjectName}</option>`).join('');
+  } catch(e) {}
+}
+
+async function addExam() {
+  const subjectId = document.getElementById('exam-subject').value;
+  if (!subjectId) { toast('Please select a subject', 'error'); return; }
+  const body = {
+    subjectId,
+    examDate: document.getElementById('exam-date').value,
+    totalMarks: +document.getElementById('exam-marks').value || undefined,
+    duration: +document.getElementById('exam-duration').value || undefined
+  };
+  try {
+    await api('POST', '/exam/create', body);
+    toast('Exam created!', 'success');
+    ['exam-date','exam-marks','exam-duration'].forEach(id => document.getElementById(id).value = '');
+    document.getElementById('exam-subject').value = '';
+    switchTab('exams','list', document.querySelector('#page-exams .tab'));
+    loadExams();
+  } catch(e) {}
+}
+
+// ─── QUESTIONS ────────────────────────────────────────
+let _examsCache = [];
+async function populateExamDropdowns() {
+  try {
+    _examsCache = await api('GET', '/exam');
+    const opts = '<option value="">-- Select Exam --</option>' + _examsCache.map(e =>
+      `<option value="${e._id}">${e.subjectId ? e.subjectId.subjectName : 'Exam'} — ${e.examDate ? new Date(e.examDate).toLocaleDateString() : ''}</option>`
+    ).join('');
+    ['q-exam-filter','q-exam-select','r-exam-filter','r-exam'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = opts;
+    });
+  } catch(e) {}
+}
+
+async function loadQuestions() {
+  const examId = document.getElementById('q-exam-filter').value;
+  if (!examId) return;
+  const tbody = document.getElementById('questions-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/question/' + examId);
+    if (!data.length) {
+      tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">❓</div>No questions for this exam</div></td></tr>`;
+      return;
+    }
+    tbody.innerHTML = data.map((q, i) => `
+      <tr>
+        <td class="mono">${i + 1}</td>
+        <td>${q.questionText}</td>
+        <td><span class="badge badge-orange">${q.maxMarks || '?'}</span></td>
+        <td><button class="btn btn-danger" onclick="deleteQuestion('${q._id}')">🗑 Delete</button></td>
+      </tr>
+    `).join('');
+  } catch(e) {}
+}
+
+async function addQuestion() {
+  const examId = document.getElementById('q-exam-select').value;
+  const questionText = document.getElementById('q-text').value.trim();
+  if (!examId || !questionText) { toast('Exam and question text are required', 'error'); return; }
+  const body = { examId, questionText, maxMarks: +document.getElementById('q-marks').value || undefined };
+  try {
+    await api('POST', '/question/add', body);
+    toast('Question added!', 'success');
+    document.getElementById('q-text').value = '';
+    document.getElementById('q-marks').value = '';
+  } catch(e) {}
+}
+
+async function deleteQuestion(id) {
+  if (!confirm('Delete this question?')) return;
+  try {
+    await api('DELETE', '/question/' + id);
+    toast('Question deleted', 'success');
+    loadQuestions();
+  } catch(e) {}
+}
+
+// ─── RESULTS ──────────────────────────────────────────
+async function populateStudentDropdowns() {
+  try {
+    const data = await api('GET', '/student');
+    const opts = '<option value="">-- Select Student --</option>' + data.map(s => `<option value="${s._id}">${s.name}</option>`).join('');
+    ['r-student-filter','r-student'].forEach(id => {
+      const el = document.getElementById(id);
+      if (el) el.innerHTML = opts;
+    });
+  } catch(e) {}
+}
+
+async function loadResultsByStudent() {
+  const id = document.getElementById('r-student-filter').value;
+  if (!id) { toast('Select a student', 'error'); return; }
+  const tbody = document.getElementById('results-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/result/student/' + id);
+    renderResults(data, 'exam');
+  } catch(e) {}
+}
+
+async function loadResultsByExam() {
+  const id = document.getElementById('r-exam-filter').value;
+  if (!id) { toast('Select an exam', 'error'); return; }
+  const tbody = document.getElementById('results-table');
+  tbody.innerHTML = `<tr><td colspan="4" style="text-align:center;padding:24px"><span class="loader"></span> Loading...</td></tr>`;
+  try {
+    const data = await api('GET', '/result/exam/' + id);
+    renderResults(data, 'student');
+  } catch(e) {}
+}
+
+function renderResults(data, populatedField) {
+  const tbody = document.getElementById('results-table');
+  if (!data.length) {
+    tbody.innerHTML = `<tr><td colspan="4"><div class="empty-state"><div class="big">📊</div>No results found</div></td></tr>`;
+    return;
+  }
+  const gradeClass = g => {
+    if (!g) return '';
+    if (['O','A+'].includes(g)) return 'badge-green';
+    if (['A','B+'].includes(g)) return 'badge-blue';
+    if (['B','C'].includes(g)) return 'badge-orange';
+    return 'badge-red';
+  };
+  tbody.innerHTML = data.map(r => {
+    const label = populatedField === 'exam'
+      ? (r.examId ? (r.examId.subjectId?.subjectName || 'Exam') : '—')
+      : (r.studentId ? r.studentId.name : '—');
+    return `
+      <tr>
+        <td><strong>${label}</strong></td>
+        <td><strong>${r.marksObtained ?? '—'}</strong></td>
+        <td>${r.grade ? `<span class="badge ${gradeClass(r.grade)}">${r.grade}</span>` : '—'}</td>
+        <td>${r.status ? `<span class="badge ${r.status === 'Pass' ? 'badge-green' : 'badge-red'}">${r.status}</span>` : '—'}</td>
+      </tr>
+    `;
+  }).join('');
+}
+
+async function addResult() {
+  const studentId = document.getElementById('r-student').value;
+  const examId = document.getElementById('r-exam').value;
+  if (!studentId || !examId) { toast('Student and Exam are required', 'error'); return; }
+  const body = {
+    studentId, examId,
+    marksObtained: +document.getElementById('r-marks').value || undefined,
+    grade: document.getElementById('r-grade').value || undefined,
+    status: document.getElementById('r-status').value || undefined
+  };
+  try {
+    await api('POST', '/result/add', body);
+    toast('Result recorded!', 'success');
+    ['r-marks','r-grade','r-status'].forEach(id => document.getElementById(id).value = '');
+  } catch(e) {}
+}
+
+// ─── INIT ─────────────────────────────────────────────
+loadDashboard();
+</script>
+</body>
+</html>

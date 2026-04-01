@@ -1,0 +1,22 @@
+{
+  "name": "dbms",
+  "version": "1.0.0",
+  "description": "it is a project for dbms ",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1"
+  },
+  "author": "mayank (cse-D)",
+  "license": "ISC",
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^17.3.1",
+    "express": "^5.2.1",
+    "mogoose": "^0.0.1-security",
+    "mongodb": "^7.1.1",
+    "mongoose": "^9.3.3",
+    "node": "^25.6.1",
+    "nodemon": "^3.1.11",
+    "schema": "^0.2.1"
+  }
+}

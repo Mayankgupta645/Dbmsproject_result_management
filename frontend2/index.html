@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Result Management System</title>
+  <link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet"/>
+  <link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+
+<!-- SIDEBAR -->
+<aside class="sidebar">
+  <div class="sidebar-logo">
+    <h1>RMS</h1>
+    <p>Result Mgmt System</p>
+  </div>
+  <div class="nav-section">Core</div>
+  <div class="nav-item active" onclick="navigate('dashboard', this)">
+    <span class="icon">🏠</span><span>Dashboard</span>
+  </div>
+  <div class="nav-item" onclick="navigate('students', this)">
+    <span class="icon">🎓</span><span>Students</span>
+  </div>
+  <div class="nav-item" onclick="navigate('faculty', this)">
+    <span class="icon">👨‍🏫</span><span>Faculty</span>
+  </div>
+  <div class="nav-section">Academics</div>
+  <div class="nav-item" onclick="navigate('subjects', this)">
+    <span class="icon">📚</span><span>Subjects</span>
+  </div>
+  <div class="nav-item" onclick="navigate('exams', this)">
+    <span class="icon">📝</span><span>Exams</span>
+  </div>
+  <div class="nav-item" onclick="navigate('questions', this)">
+    <span class="icon">❓</span><span>Questions</span>
+  </div>
+  <div class="nav-item" onclick="navigate('results', this)">
+    <span class="icon">📊</span><span>Results</span>
+  </div>
+  <div class="sidebar-footer">localhost:3000</div>
+</aside>
+
+<!-- MAIN -->
+<main class="main">
+  <div class="topbar">
+    <div class="topbar-title" id="topbar-title">Dashboard</div>
+    <span class="topbar-badge">v1.0</span>
+  </div>
+  <div class="content">
+
+    <!-- DASHBOARD PAGE -->
+    <div id="page-dashboard" class="page active">
+      <div class="stats-grid">
+        <div class="stat-card">
+          <div class="stat-icon">🎓</div>
+          <div class="stat-value" id="stat-students">—</div>
+          <div class="stat-label">Students</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">👨‍🏫</div>
+          <div class="stat-value" id="stat-faculty">—</div>
+          <div class="stat-label">Faculty</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📚</div>
+          <div class="stat-value" id="stat-subjects">—</div>
+          <div class="stat-label">Subjects</div>
+        </div>
+        <div class="stat-card">
+          <div class="stat-icon">📝</div>
+          <div class="stat-value" id="stat-exams">—</div>
+          <div class="stat-label">Exams</div>
+        </div>
+      </div>
+      <div class="section-header">
+        <h2>Recent Students</h2>
+        <button class="btn btn-primary btn-sm" onclick="navigate('students', document.querySelectorAll('.nav-item')[1])">View All</button>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Semester</th></tr></thead>
+          <tbody id="dashboard-students-table">
+            <tr><td colspan="4" class="empty-state">Loading...</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- STUDENTS PAGE -->
+    <div id="page-students" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('students','list',this)">📋 All Students</div>
+        <div class="tab" onclick="switchTab('students','add',this)">➕ Add Student</div>
+      </div>
+      <div id="students-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Students</h2>
+          <button class="btn btn-success btn-sm" onclick="loadStudents()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Phone</th><th>Dept</th><th>Sem</th><th>DOB</th><th>Actions</th></tr></thead>
+            <tbody id="students-table">
+              <tr><td colspan="7"><div class="empty-state"><div class="big">🎓</div>No students loaded</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="students-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Student</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input id="s-name" placeholder="John Doe"/></div>
+            <div class="form-group"><label>Email *</label><input id="s-email" type="email" placeholder="john@example.com"/></div>
+            <div class="form-group"><label>Phone</label><input id="s-phone" placeholder="+91 9876543210"/></div>
+            <div class="form-group"><label>Date of Birth</label><input id="s-dob" type="date"/></div>
+            <div class="form-group"><label>Department</label><input id="s-dept" placeholder="Computer Science"/></div>
+            <div class="form-group"><label>Semester</label><input id="s-sem" type="number" min="1" max="8" placeholder="3"/></div>
+          </div>
+          <button class="btn btn-primary" onclick="addStudent()">Add Student</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- FACULTY PAGE -->
+    <div id="page-faculty" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('faculty','list',this)">📋 All Faculty</div>
+        <div class="tab" onclick="switchTab('faculty','add',this)">➕ Add Faculty</div>
+      </div>
+      <div id="faculty-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Faculty</h2>
+          <button class="btn btn-success btn-sm" onclick="loadFaculty()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Name</th><th>Email</th><th>Department</th><th>Phone</th></tr></thead>
+            <tbody id="faculty-table">
+              <tr><td colspan="4"><div class="empty-state"><div class="big">👨‍🏫</div>No faculty loaded</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="faculty-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Faculty</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Full Name *</label><input id="f-name" placeholder="Dr. Jane Smith"/></div>
+            <div class="form-group"><label>Email *</label><input id="f-email" type="email" placeholder="jane@college.edu"/></div>
+            <div class="form-group"><label>Department</label><input id="f-dept" placeholder="Computer Science"/></div>
+            <div class="form-group"><label>Phone</label><input id="f-phone" placeholder="+91 9876543210"/></div>
+          </div>
+          <button class="btn btn-primary" onclick="addFaculty()">Add Faculty</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SUBJECTS PAGE -->
+    <div id="page-subjects" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('subjects','list',this)">📋 All Subjects</div>
+        <div class="tab" onclick="switchTab('subjects','add',this)">➕ Add Subject</div>
+      </div>
+      <div id="subjects-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Subjects</h2>
+          <button class="btn btn-success btn-sm" onclick="loadSubjects()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject Name</th><th>Credits</th><th>Faculty</th><th>Faculty Email</th></tr></thead>
+            <tbody id="subjects-table">
+              <tr><td colspan="4"><div class="empty-state"><div class="big">📚</div>No subjects loaded</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="subjects-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Subject</h3>
+          <div class="form-grid">
+            <div class="form-group"><label>Subject Name *</label><input id="sub-name" placeholder="Data Structures"/></div>
+            <div class="form-group"><label>Credits</label><input id="sub-credits" type="number" placeholder="4"/></div>
+            <div class="form-group">
+              <label>Faculty</label>
+              <select id="sub-faculty"><option value="">-- Select Faculty --</option></select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addSubject()">Add Subject</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- EXAMS PAGE -->
+    <div id="page-exams" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('exams','list',this)">📋 All Exams</div>
+        <div class="tab" onclick="switchTab('exams','add',this)">➕ Create Exam</div>
+      </div>
+      <div id="exams-tab-list" class="tab-content active">
+        <div class="section-header">
+          <h2>All Exams</h2>
+          <button class="btn btn-success btn-sm" onclick="loadExams()">↻ Refresh</button>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Subject</th><th>Date</th><th>Total Marks</th><th>Duration (min)</th></tr></thead>
+            <tbody id="exams-table">
+              <tr><td colspan="4"><div class="empty-state"><div class="big">📝</div>No exams loaded</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="exams-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Create New Exam</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Subject *</label>
+              <select id="exam-subject"><option value="">-- Select Subject --</option></select>
+            </div>
+            <div class="form-group"><label>Exam Date</label><input id="exam-date" type="date"/></div>
+            <div class="form-group"><label>Total Marks</label><input id="exam-marks" type="number" placeholder="100"/></div>
+            <div class="form-group"><label>Duration (minutes)</label><input id="exam-duration" type="number" placeholder="180"/></div>
+          </div>
+          <button class="btn btn-primary" onclick="addExam()">Create Exam</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- QUESTIONS PAGE -->
+    <div id="page-questions" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('questions','list',this)">📋 View Questions</div>
+        <div class="tab" onclick="switchTab('questions','add',this)">➕ Add Question</div>
+      </div>
+      <div id="questions-tab-list" class="tab-content active">
+        <div class="form-card">
+          <h3>Select Exam</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Exam</label>
+              <select id="q-exam-filter" onchange="loadQuestions()"><option value="">-- Select Exam --</option></select>
+            </div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>#</th><th>Question</th><th>Max Marks</th><th>Action</th></tr></thead>
+            <tbody id="questions-table">
+              <tr><td colspan="4"><div class="empty-state"><div class="big">❓</div>Select an exam to view questions</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="questions-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Add New Question</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Exam *</label>
+              <select id="q-exam-select"><option value="">-- Select Exam --</option></select>
+            </div>
+            <div class="form-group"><label>Max Marks</label><input id="q-marks" type="number" placeholder="10"/></div>
+          </div>
+          <div class="form-group" style="margin-bottom:16px">
+            <label>Question Text *</label>
+            <input id="q-text" placeholder="Enter the question..." style="width:100%"/>
+          </div>
+          <button class="btn btn-primary" onclick="addQuestion()">Add Question</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RESULTS PAGE -->
+    <div id="page-results" class="page">
+      <div class="tabs">
+        <div class="tab active" onclick="switchTab('results','view',this)">📋 View Results</div>
+        <div class="tab" onclick="switchTab('results','add',this)">➕ Add Result</div>
+      </div>
+      <div id="results-tab-view" class="tab-content active">
+        <div class="form-card">
+          <h3>Lookup Results</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>By Student</label>
+              <select id="r-student-filter"><option value="">-- Select Student --</option></select>
+            </div>
+            <div class="form-group">
+              <label>By Exam</label>
+              <select id="r-exam-filter"><option value="">-- Select Exam --</option></select>
+            </div>
+          </div>
+          <div style="display:flex;gap:10px;margin-top:4px">
+            <button class="btn btn-primary btn-sm" onclick="loadResultsByStudent()">Search by Student</button>
+            <button class="btn btn-success btn-sm" onclick="loadResultsByExam()">Search by Exam</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Student / Exam</th><th>Marks Obtained</th><th>Grade</th><th>Status</th></tr></thead>
+            <tbody id="results-table">
+              <tr><td colspan="4"><div class="empty-state"><div class="big">📊</div>Select a student or exam</div></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+      <div id="results-tab-add" class="tab-content">
+        <div class="form-card">
+          <h3>Record New Result</h3>
+          <div class="form-grid">
+            <div class="form-group">
+              <label>Student *</label>
+              <select id="r-student"><option value="">-- Select Student --</option></select>
+            </div>
+            <div class="form-group">
+              <label>Exam *</label>
+              <select id="r-exam"><option value="">-- Select Exam --</option></select>
+            </div>
+            <div class="form-group"><label>Marks Obtained</label><input id="r-marks" type="number" placeholder="85"/></div>
+            <div class="form-group">
+              <label>Grade</label>
+              <select id="r-grade">
+                <option value="">-- Grade --</option>
+                <option>O</option><option>A+</option><option>A</option>
+                <option>B+</option><option>B</option><option>C</option><option>F</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label>Status</label>
+              <select id="r-status">
+                <option value="">-- Status --</option>
+                <option value="Pass">Pass</option>
+                <option value="Fail">Fail</option>
+              </select>
+            </div>
+          </div>
+          <button class="btn btn-primary" onclick="addResult()">Record Result</button>
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /content -->
+</main>
+
+<!-- TOAST -->
+<div id="toast"></div>
+
+<script src="js/api.js"></script>
+<script src="js/dashboard.js"></script>
+<script src="js/students.js"></script>
+<script src="js/faculty.js"></script>
+<script src="js/subjects.js"></script>
+<script src="js/exams.js"></script>
+<script src="js/questions.js"></script>
+<script src="js/results.js"></script>
+<script src="js/app.js"></script>
+</body>
+</html>
